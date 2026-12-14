@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import '../providers/tracker_providers.dart';
 import '../utils/app_theme.dart';
 import 'live_tracker_screen.dart';
@@ -13,7 +13,8 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
+class _SplashScreenState extends ConsumerState<SplashScreen>
+    with TickerProviderStateMixin {
   late final AnimationController _fadeController;
   late final AnimationController _pulseController;
   late final Animation<double> _fadeAnimation;
@@ -27,23 +28,24 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
     super.initState();
     _fadeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 900),
     );
-    _fadeAnimation = CurvedAnimation(parent: _fadeController, curve: Curves.easeIn);
+    _fadeAnimation =
+        CurvedAnimation(parent: _fadeController, curve: Curves.easeOut);
     _fadeController.forward();
 
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 1600),
     )..repeat(reverse: true);
-    _pulseAnimation = Tween<double>(begin: 0.95, end: 1.08).animate(
+    _pulseAnimation = Tween<double>(begin: 0.96, end: 1.04).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
     _runStartupSequence();
   }
 
-  void _runStartupSequence() async {
+  Future<void> _runStartupSequence() async {
     await Future.delayed(const Duration(milliseconds: 700));
     if (!mounted) return;
     setState(() {
@@ -54,7 +56,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
     setState(() {
-      _statusText = 'Radar taktis aktif • Memuat peta...';
+      _statusText = 'Telemetri siap • Memuat peta...';
       _loadProgress = 1.0;
     });
 
@@ -62,15 +64,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
     if (!mounted) return;
 
     final serverUrl = ref.read(appSettingsProvider).serverUrl;
-    final Widget nextScreen = (serverUrl.isNotEmpty && (serverUrl.startsWith('ws://') || serverUrl.startsWith('wss://')))
+    final Widget nextScreen = (serverUrl.isNotEmpty &&
+            (serverUrl.startsWith('ws://') || serverUrl.startsWith('wss://')))
         ? const LiveTrackerScreen()
         : const UrlSetupScreen();
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (_, _, _) => nextScreen,
-        transitionsBuilder: (_, anim, _, child) => FadeTransition(opacity: anim, child: child),
-        transitionDuration: const Duration(milliseconds: 700),
+        transitionsBuilder: (_, anim, _, child) =>
+            FadeTransition(opacity: anim, child: child),
+        transitionDuration: const Duration(milliseconds: 650),
       ),
     );
   }
@@ -84,129 +88,132 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppTheme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppTheme.darkCanvas,
-      body: Center(
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Logo with animated glowing radar pulse
-              AnimatedBuilder(
-                animation: _pulseAnimation,
-                builder: (context, child) {
-                  return Transform.scale(
-                    scale: _pulseAnimation.value,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppTheme.primaryCyan.withValues(alpha: 0.25),
-                            blurRadius: 32,
-                            spreadRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: child,
-                    ),
-                  );
-                },
-                child: Image.asset(
-                  'assets/images/app_logo.png',
-                  width: 96,
-                  height: 96,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.track_changes,
-                    size: 96,
-                    color: AppTheme.primaryCyan,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 28),
-
-              Text(
-                'LIVE TRACKER',
-                style: GoogleFonts.inter(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 4,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'TACTICAL OVERWATCH',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 6,
-                  color: AppTheme.primaryCyan.withValues(alpha: 0.75),
-                ),
-              ),
-              const SizedBox(height: 36),
-
-              // Tactical Loading Progress Bar
-              Container(
-                width: 200,
-                height: 3,
-                decoration: BoxDecoration(
-                  color: Colors.white12,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0.0, end: _loadProgress),
-                  duration: const Duration(milliseconds: 400),
-                  builder: (context, val, _) {
-                    return Align(
-                      alignment: Alignment.centerLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: val,
+      backgroundColor: colors.canvas,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedBuilder(
+                    animation: _pulseAnimation,
+                    builder: (context, child) {
+                      return Transform.scale(
+                        scale: _pulseAnimation.value,
                         child: Container(
+                          width: 112,
+                          height: 112,
+                          padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryCyan,
-                            borderRadius: BorderRadius.circular(2),
+                            color: colors.surface,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: colors.hairlineBorder,
+                              width: 1.0,
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppTheme.primaryCyan.withValues(alpha: 0.6),
-                                blurRadius: 6,
+                                color: Colors.black.withValues(
+                                  alpha: isDark ? 0.28 : 0.05,
+                                ),
+                                blurRadius: 24,
+                                offset: const Offset(0, 8),
                               ),
                             ],
                           ),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/app_logo.png',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Icon(
+                          Icons.explore_outlined,
+                          size: 56,
+                          color: colors.inkPrimary,
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Animated Stepper Status Text
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                child: Text(
-                  _statusText,
-                  key: ValueKey(_statusText),
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    letterSpacing: 0.8,
-                    color: Colors.white60,
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 28),
+                  Text(
+                    'Live Tracker',
+                    style: AppTextStyles.editorialDisplay(
+                      fontSize: 34,
+                      color: colors.inkPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'EDITORIAL CONVOY TELEMETRY',
+                    style: AppTextStyles.hudLabel(
+                      fontSize: 10.5,
+                      letterSpacing: 3.2,
+                      color: colors.inkSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 36),
+                  Container(
+                    width: 180,
+                    height: 2.5,
+                    decoration: BoxDecoration(
+                      color: colors.hairlineBorder,
+                      borderRadius: AppTheme.borderRadiusPill,
+                    ),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0.0, end: _loadProgress),
+                      duration: const Duration(milliseconds: 400),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, val, _) {
+                        return Align(
+                          alignment: Alignment.centerLeft,
+                          child: FractionallySizedBox(
+                            widthFactor: val,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: colors.inkPrimary,
+                                borderRadius: AppTheme.borderRadiusPill,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: Text(
+                      _statusText,
+                      key: ValueKey(_statusText),
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.body(
+                        fontSize: 12.5,
+                        color: colors.inkSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 52),
+                  Text(
+                    'CREATED BY KADHAFIINL',
+                    style: AppTextStyles.hudLabel(
+                      fontSize: 9.5,
+                      letterSpacing: 2.6,
+                      color: colors.inkSecondary.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ],
               ),
-
-              const SizedBox(height: 48),
-              Text(
-                'CREATED BY KADHAFIINL',
-                style: GoogleFonts.inter(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 3,
-                  color: Colors.white30,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
