@@ -1,17 +1,18 @@
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../models/trip_history_model.dart';
+import '../src/core/constants.dart';
+import '../utils/app_theme.dart';
 import '../utils/map_bounds_helper.dart';
 import '../utils/speed_heatmap_segmenter.dart';
-import '../utils/app_theme.dart';
-import '../src/core/constants.dart';
 
 class TripShareCard extends StatelessWidget {
   final CompletedTrip trip;
@@ -25,9 +26,13 @@ class TripShareCard extends StatelessWidget {
     this.isDark = true,
   });
 
-  static Future<void> captureAndShare(GlobalKey key, CompletedTrip trip) async {
+  static Future<void> captureAndShare(
+    GlobalKey key,
+    CompletedTrip trip,
+  ) async {
     try {
-      final boundary = key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      final boundary =
+          key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) return;
 
       final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
@@ -43,7 +48,8 @@ class TripShareCard extends StatelessWidget {
         ShareParams(
           files: [XFile(file.path, mimeType: 'image/png')],
           subject: 'Live Tracker - ${trip.formattedDate}',
-          text: 'Check out my route with Live Tracker! 🏃 ${trip.formattedDistance} in ${trip.formattedDuration}',
+          text:
+              'Check out my route with Live Tracker! ${trip.formattedDistance} in ${trip.formattedDuration}',
         ),
       );
     } catch (e) {
@@ -53,33 +59,29 @@ class TripShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final points = trip.routePoints.map((p) => LatLng(p.latitude, p.longitude)).toList();
+    final points =
+        trip.routePoints.map((p) => LatLng(p.latitude, p.longitude)).toList();
     final bounds = calculateSafeBounds(points);
+    final colors = isDark ? EditorialColors.dark : EditorialColors.light;
 
-    final bgColor = isDark ? AppTheme.darkCanvas : AppTheme.lightSurface;
-    final cardBorder = isDark ? Colors.white12 : Colors.black12;
-    final textHeader = isDark ? Colors.white : AppTheme.textDark;
-    final textSecondary = isDark ? Colors.white60 : const Color(0xFF64748B);
-    final dividerColor = isDark ? Colors.white10 : Colors.black12;
-    // Watermark-free Esri Canvas tiles for crystal-clear exports
-    final mapTileUrl = isDark ? MapTileUrls.esriDarkCanvas : MapTileUrls.esriLightCanvas;
-    final polylineColor = isDark ? AppTheme.primaryCyan : AppTheme.accentBlue;
-    final footerBg = isDark ? AppTheme.darkSurface : AppTheme.lightCard;
-    final footerText = isDark ? Colors.white30 : const Color(0xFF94A3B8);
+    final mapTileUrl =
+        isDark ? MapTileUrls.esriDarkCanvas : MapTileUrls.esriLightCanvas;
+    final hasCustomTitle =
+        trip.customTitle != null && trip.customTitle!.trim().isNotEmpty;
 
     return RepaintBoundary(
       key: boundaryKey,
       child: Container(
         width: 360,
         decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: cardBorder, width: 1),
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(AppTheme.rSheet),
+          border: Border.all(color: colors.hairlineBorder, width: 1.0),
           boxShadow: [
             BoxShadow(
-              color: isDark ? Colors.black.withValues(alpha: 0.6) : Colors.black.withValues(alpha: 0.12),
+              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.1),
               blurRadius: 24,
-              spreadRadius: 4,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -87,42 +89,50 @@ class TripShareCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header with App Branding
+            // Editorial Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 14),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Row(
-                    children: [
-                      Image.asset(
-                        'assets/images/app_logo.png',
-                        height: 24,
-                        width: 24,
-                        errorBuilder: (context, error, stackTrace) => Icon(
-                          Icons.track_changes, 
-                          color: polylineColor, 
-                          size: 24,
-                        ),
+                  ClipOval(
+                    child: Image.asset(
+                      'assets/images/app_logo.png',
+                      height: 28,
+                      width: 28,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Icon(
+                        Icons.explore_outlined,
+                        color: colors.inkPrimary,
+                        size: 24,
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        trip.customTitle != null && trip.customTitle!.trim().isNotEmpty
-                            ? trip.customTitle!.trim().toUpperCase()
-                            : 'LIVE TRACKER',
-                        style: GoogleFonts.inter(
-                          color: textHeader,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                    ),
                   ),
-                  Text(
-                    trip.formattedDate,
-                    style: GoogleFonts.inter(color: textSecondary, fontSize: 12, fontWeight: FontWeight.w500),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          hasCustomTitle
+                              ? trip.customTitle!.trim()
+                              : 'Route Journal',
+                          style: AppTextStyles.editorialHeadline(
+                            fontSize: 19,
+                            color: colors.inkPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          trip.formattedDate,
+                          style: AppTextStyles.caption(
+                            fontSize: 11,
+                            color: colors.inkSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -130,31 +140,35 @@ class TripShareCard extends StatelessWidget {
 
             // Map Route Preview
             Container(
-              height: 220,
-              margin: const EdgeInsets.symmetric(horizontal: 16),
+              height: 215,
+              margin: const EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: cardBorder),
+                borderRadius: AppTheme.borderRadiusInner,
+                border: Border.all(color: colors.hairlineBorder),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(19),
+                borderRadius: BorderRadius.circular(AppTheme.rInner - 1),
                 child: FlutterMap(
                   options: MapOptions(
                     initialCameraFit: CameraFit.bounds(
                       bounds: bounds,
                       padding: const EdgeInsets.all(32),
                     ),
-                    interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+                    interactionOptions: const InteractionOptions(
+                      flags: InteractiveFlag.none,
+                    ),
                   ),
                   children: [
                     TileLayer(
                       urlTemplate: mapTileUrl,
                       subdomains: const ['a', 'b', 'c'],
-                      userAgentPackageName: 'VellumLiveTracker/1.0 (contact: kadhafiinl@github)',
+                      userAgentPackageName:
+                          'VellumLiveTracker/1.0 (contact: kadhafiinl@github)',
                     ),
                     PolylineLayer(
                       polylines: trip.routePoints.length >= 2
-                          ? SpeedHeatmapSegmenter.segmentRoute(trip.routePoints).map((seg) {
+                          ? SpeedHeatmapSegmenter.segmentRoute(trip.routePoints)
+                              .map((seg) {
                               return Polyline(
                                 points: seg.points,
                                 strokeWidth: 4.2,
@@ -165,7 +179,7 @@ class TripShareCard extends StatelessWidget {
                               Polyline(
                                 points: points,
                                 strokeWidth: 4.0,
-                                color: polylineColor,
+                                color: colors.inkPrimary,
                               ),
                             ],
                     ),
@@ -177,14 +191,19 @@ class TripShareCard extends StatelessWidget {
                             width: 24,
                             height: 24,
                             child: Container(
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF00E676),
+                              decoration: BoxDecoration(
+                                color: colors.statusOnline,
                                 shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(color: Colors.black45, blurRadius: 4),
-                                ],
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 1.5,
+                                ),
                               ),
-                              child: const Icon(Icons.flag_rounded, color: Colors.black, size: 14),
+                              child: const Icon(
+                                Icons.flag_rounded,
+                                color: Colors.white,
+                                size: 13,
+                              ),
                             ),
                           ),
                         if (points.length > 1)
@@ -193,14 +212,19 @@ class TripShareCard extends StatelessWidget {
                             width: 24,
                             height: 24,
                             child: Container(
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFFF1744),
+                              decoration: BoxDecoration(
+                                color: colors.statusDanger,
                                 shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(color: Colors.black45, blurRadius: 4),
-                                ],
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 1.5,
+                                ),
                               ),
-                              child: const Icon(Icons.sports_score_rounded, color: Colors.white, size: 14),
+                              child: const Icon(
+                                Icons.sports_score_rounded,
+                                color: Colors.white,
+                                size: 13,
+                              ),
                             ),
                           ),
                       ],
@@ -212,65 +236,73 @@ class TripShareCard extends StatelessWidget {
 
             // Stats Grid
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(22),
               child: Column(
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       _StatColumn(
-                        label: 'DISTANCE', 
-                        value: trip.formattedDistance, 
-                        color: isDark ? const Color(0xFF00E676) : const Color(0xFF059669),
-                        isDark: isDark,
+                        label: 'DISTANCE',
+                        value: trip.formattedDistance,
+                        valueColor: colors.statusOnline,
+                        labelColor: colors.inkSecondary,
                       ),
                       _StatColumn(
-                        label: 'DURATION', 
-                        value: trip.formattedDuration, 
-                        color: isDark ? const Color(0xFFFFD600) : const Color(0xFFD97706),
-                        isDark: isDark,
+                        label: 'DURATION',
+                        value: trip.formattedDuration,
+                        valueColor: colors.inkPrimary,
+                        labelColor: colors.inkSecondary,
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Divider(color: dividerColor, height: 1),
+                  Divider(color: colors.hairlineBorder),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       _StatColumn(
-                        label: 'AVG PACE', 
-                        value: trip.formattedPace, 
-                        color: polylineColor,
-                        isDark: isDark,
+                        label: 'AVG PACE',
+                        value: trip.formattedPace,
+                        valueColor: colors.inkPrimary,
+                        labelColor: colors.inkSecondary,
                       ),
                       _StatColumn(
-                        label: trip.elevationGainMeters > 0 ? 'ELEV GAIN' : 'MAX SPEED', 
-                        value: trip.elevationGainMeters > 0 ? trip.formattedElevationGain : trip.formattedMaxSpeed, 
-                        color: trip.elevationGainMeters > 0 
-                            ? (isDark ? const Color(0xFF00E676) : const Color(0xFF059669))
-                            : (isDark ? const Color(0xFFFF1744) : const Color(0xFFDC2626)),
-                        isDark: isDark,
+                        label: trip.elevationGainMeters > 0
+                            ? 'ELEV GAIN'
+                            : 'MAX SPEED',
+                        value: trip.elevationGainMeters > 0
+                            ? trip.formattedElevationGain
+                            : trip.formattedMaxSpeed,
+                        valueColor: trip.elevationGainMeters > 0
+                            ? colors.statusOnline
+                            : colors.statusDanger,
+                        labelColor: colors.inkSecondary,
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Divider(color: dividerColor, height: 1),
+                  Divider(color: colors.hairlineBorder),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       _StatColumn(
-                        label: 'MOVING TIME', 
-                        value: trip.formattedMovingDuration, 
-                        color: isDark ? const Color(0xFF00E676) : const Color(0xFF059669),
-                        isDark: isDark,
+                        label: 'MOVING TIME',
+                        value: trip.formattedMovingDuration,
+                        valueColor: colors.inkPrimary,
+                        labelColor: colors.inkSecondary,
                       ),
                       _StatColumn(
-                        label: trip.maxClimbGradientPercent > 0 ? 'MAX GRADE' : 'TOP SPEED', 
-                        value: trip.maxClimbGradientPercent > 0 ? trip.formattedMaxGradient : trip.formattedMaxSpeed, 
-                        color: isDark ? const Color(0xFFFF5252) : const Color(0xFFE11D48),
-                        isDark: isDark,
+                        label: trip.maxClimbGradientPercent > 0
+                            ? 'MAX GRADE'
+                            : 'TOP SPEED',
+                        value: trip.maxClimbGradientPercent > 0
+                            ? trip.formattedMaxGradient
+                            : trip.formattedMaxSpeed,
+                        valueColor: colors.statusWarning,
+                        labelColor: colors.inkSecondary,
                       ),
                     ],
                   ),
@@ -278,21 +310,23 @@ class TripShareCard extends StatelessWidget {
               ),
             ),
 
-            // Footer Watermark
+            // Editorial Footer
             Container(
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                color: footerBg,
-                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(27)),
+                color: colors.surfaceElevated,
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(AppTheme.rSheet - 1),
+                ),
+                border: Border(top: BorderSide(color: colors.hairlineBorder)),
               ),
               child: Center(
                 child: Text(
-                  'CREATED BY KADHAFIINL',
-                  style: GoogleFonts.inter(
+                  'LIVE TRACKER • CREATED BY KADHAFIINL',
+                  style: AppTextStyles.hudLabel(
                     fontSize: 9,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 2.5,
-                    color: footerText,
+                    letterSpacing: 2.2,
+                    color: colors.inkSecondary.withValues(alpha: 0.7),
                   ),
                 ),
               ),
@@ -307,14 +341,14 @@ class TripShareCard extends StatelessWidget {
 class _StatColumn extends StatelessWidget {
   final String label;
   final String value;
-  final Color color;
-  final bool isDark;
+  final Color valueColor;
+  final Color labelColor;
 
   const _StatColumn({
-    required this.label, 
-    required this.value, 
-    required this.color, 
-    required this.isDark,
+    required this.label,
+    required this.value,
+    required this.valueColor,
+    required this.labelColor,
   });
 
   @override
@@ -323,21 +357,18 @@ class _StatColumn extends StatelessWidget {
       children: [
         Text(
           label,
-          style: GoogleFonts.inter(
-            fontSize: 10, 
-            letterSpacing: 1.5, 
-            color: isDark ? Colors.white60 : const Color(0xFF64748B),
-            fontWeight: FontWeight.bold,
+          style: AppTextStyles.hudLabel(
+            fontSize: 9.5,
+            letterSpacing: 1.4,
+            color: labelColor,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: GoogleFonts.inter(
+          style: AppTextStyles.monoMetric(
             fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: color,
-            fontFeatures: const [ui.FontFeature.tabularFigures()],
+            color: valueColor,
           ),
         ),
       ],

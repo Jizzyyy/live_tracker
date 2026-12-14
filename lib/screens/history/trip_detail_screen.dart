@@ -77,37 +77,45 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
   }
 
   Future<void> _handleRenameTrip() async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppTheme.of(context);
     final s = ref.read(appStringsProvider);
     final controller = TextEditingController(text: _currentTrip.customTitle ?? '');
 
     final newTitle = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppTheme.borderRadiusCard,
+          side: BorderSide(color: colors.hairlineBorder),
+        ),
         title: Text(
           s.renameRouteTitle,
-          style: GoogleFonts.inter(fontWeight: FontWeight.bold, color: isDark ? Colors.white : AppTheme.textDark),
+          style: AppTextStyles.editorialHeadline(
+            fontSize: 20,
+            color: colors.inkPrimary,
+          ),
         ),
         content: TextField(
           controller: controller,
           autofocus: true,
-          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+          style: AppTextStyles.body(fontSize: 14, color: colors.inkPrimary),
           decoration: InputDecoration(
             hintText: s.renameRouteHint,
-            hintStyle: TextStyle(color: isDark ? Colors.white38 : Colors.black38),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(s.cancel, style: TextStyle(color: isDark ? Colors.white60 : Colors.black54)),
+            child: Text(
+              s.cancel,
+              style: AppTextStyles.title(fontSize: 13.5, color: colors.inkSecondary),
+            ),
           ),
-          FilledButton(
+          EditorialPillButton(
+            label: s.save,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(s.save),
           ),
         ],
       ),
@@ -147,37 +155,40 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
   }
 
   Future<void> _confirmDeleteTrip() async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppTheme.of(context);
     final s = ref.read(appStringsProvider);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppTheme.borderRadiusCard,
+          side: BorderSide(color: colors.hairlineBorder),
+        ),
         title: Text(
           s.deleteRouteTitle,
-          style: GoogleFonts.inter(
-            fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppTheme.textDark,
+          style: AppTextStyles.editorialHeadline(
+            fontSize: 20,
+            color: colors.inkPrimary,
           ),
         ),
         content: Text(
           s.deleteRouteDesc,
-          style: TextStyle(
-            color: isDark ? Colors.white70 : const Color(0xFF4A5568),
-          ),
+          style: AppTextStyles.body(fontSize: 14, color: colors.inkSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               s.cancel,
-              style: TextStyle(color: isDark ? Colors.white60 : Colors.black54),
+              style: AppTextStyles.title(fontSize: 13.5, color: colors.inkSecondary),
             ),
           ),
-          TextButton(
+          EditorialPillButton(
+            label: s.deleteAllConfirm,
+            variant: EditorialButtonVariant.danger,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(s.deleteAllConfirm, style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -195,6 +206,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
 
   void _showShareCardDialog() {
     final s = ref.read(appStringsProvider);
+    final colors = AppTheme.of(context);
     bool cardIsDark = Theme.of(context).brightness == Brightness.dark;
 
     showDialog(
@@ -212,9 +224,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppTheme.darkSurface.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white12),
+                    color: colors.surface.withValues(alpha: 0.96),
+                    borderRadius: AppTheme.borderRadiusPill,
+                    border: Border.all(color: colors.hairlineBorder),
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -223,16 +235,21 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       children: [
                         Text(
                           s.cardThemeLabel,
-                          style: GoogleFonts.inter(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                          style: AppTextStyles.hudLabel(
+                            fontSize: 10.5,
+                            color: colors.inkSecondary,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         ChoiceChip(
                           label: const Text('DARK'),
                           selected: cardIsDark,
-                          selectedColor: AppTheme.primaryCyan,
-                          labelStyle: TextStyle(
-                            color: cardIsDark ? Colors.black : Colors.white70,
-                            fontWeight: FontWeight.bold,
+                          selectedColor: colors.pillPrimaryBg,
+                          backgroundColor: colors.surfaceElevated,
+                          side: BorderSide(color: colors.hairlineBorder),
+                          labelStyle: AppTextStyles.caption(
+                            color: cardIsDark ? colors.pillPrimaryFg : colors.inkSecondary,
+                            fontWeight: FontWeight.w700,
                             fontSize: 11,
                           ),
                           onSelected: (val) {
@@ -243,10 +260,12 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         ChoiceChip(
                           label: const Text('LIGHT'),
                           selected: !cardIsDark,
-                          selectedColor: AppTheme.primaryCyan,
-                          labelStyle: TextStyle(
-                            color: !cardIsDark ? Colors.black : Colors.white70,
-                            fontWeight: FontWeight.bold,
+                          selectedColor: colors.pillPrimaryBg,
+                          backgroundColor: colors.surfaceElevated,
+                          side: BorderSide(color: colors.hairlineBorder),
+                          labelStyle: AppTextStyles.caption(
+                            color: !cardIsDark ? colors.pillPrimaryFg : colors.inkSecondary,
+                            fontWeight: FontWeight.w700,
                             fontSize: 11,
                           ),
                           onSelected: (val) {
@@ -262,42 +281,32 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: TripShareCard(
-                    trip: widget.trip, 
+                    trip: widget.trip,
                     boundaryKey: _shareCardKey,
                     isDark: cardIsDark,
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white24),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
+                    EditorialPillButton(
+                      label: s.close,
+                      icon: Icons.close_rounded,
+                      variant: EditorialButtonVariant.secondary,
                       onPressed: () => Navigator.pop(ctx),
-                      icon: const Icon(Icons.close, size: 18),
-                      label: Text(s.close),
                     ),
                     const SizedBox(width: 12),
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppTheme.primaryCyan,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
+                    EditorialPillButton(
+                      label: s.shareImageButton,
+                      icon: Icons.share_rounded,
+                      variant: EditorialButtonVariant.primary,
                       onPressed: () async {
                         Navigator.pop(ctx);
                         CustomSnackbar.show(context, message: s.preparingShareCard, type: SnackbarType.info);
                         await TripShareCard.captureAndShare(_shareCardKey, widget.trip);
                       },
-                      icon: const Icon(Icons.share, size: 18),
-                      label: Text(s.shareImageButton, style: const TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -312,47 +321,36 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final trip = _currentTrip;
+    final colors = AppTheme.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final s = ref.watch(appStringsProvider);
     final points = _cachedPoints;
     final bounds = _cachedBounds;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: colors.canvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(
-          trip.displayTitle, 
-          style: GoogleFonts.inter(
-            fontWeight: FontWeight.bold, 
-            color: isDark ? Colors.white : const Color(0xFF0D1117),
+          trip.displayTitle,
+          style: AppTextStyles.editorialHeadline(
+            fontSize: 21,
+            color: colors.inkPrimary,
           ),
           overflow: TextOverflow.ellipsis,
         ),
-        iconTheme: IconThemeData(
-          color: isDark ? Colors.white : const Color(0xFF0D1117),
-        ),
+        iconTheme: IconThemeData(color: colors.inkPrimary),
         actions: [
-          // Rename Trip Action
           IconButton(
             tooltip: s.renameRouteTooltip,
-            icon: Icon(
-              Icons.edit_outlined,
-              color: isDark ? const Color(0xFFFFD600) : const Color(0xFFD97706),
-              size: 20,
-            ),
+            icon: Icon(Icons.edit_outlined, color: colors.inkPrimary, size: 20),
             onPressed: _handleRenameTrip,
           ),
-          // Share Image Action (Card Exporter)
           IconButton(
             tooltip: s.shareCardTooltip,
-            icon: Icon(
-              Icons.photo_camera_back_outlined, 
-              color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
-            ),
+            icon: Icon(Icons.photo_camera_back_outlined, color: colors.inkPrimary),
             onPressed: _showShareCardDialog,
           ),
-          // Multi-Format GIS Export Action
           PopupMenuButton<String>(
             tooltip: s.exportGisTooltip,
             enabled: !_isExporting,
@@ -362,31 +360,24 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
+                      color: colors.inkPrimary,
                     ),
                   )
-                : Icon(
-                    Icons.ios_share_outlined,
-                    color: isDark ? const Color(0xFF00E676) : const Color(0xFF059669),
-                  ),
-            color: isDark ? const Color(0xFF1E232D) : Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                : Icon(Icons.ios_share_outlined, color: colors.inkPrimary),
+            color: colors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppTheme.borderRadiusInner,
+              side: BorderSide(color: colors.hairlineBorder),
+            ),
             onSelected: _handleExport,
             itemBuilder: (context) => [
               PopupMenuItem(
                 value: 'gpx',
                 child: Row(
                   children: [
-                    const Icon(Icons.route_outlined, size: 18, color: Color(0xFF00E676)),
+                    Icon(Icons.route_outlined, size: 18, color: colors.statusOnline),
                     const SizedBox(width: 10),
-                    Text(
-                      'Export GPX 1.1',
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                    ),
+                    Text('Export GPX 1.1', style: AppTextStyles.body(fontSize: 13, color: colors.inkPrimary, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -394,16 +385,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 value: 'geojson',
                 child: Row(
                   children: [
-                    const Icon(Icons.data_object_rounded, size: 18, color: Color(0xFF00E5FF)),
+                    Icon(Icons.data_object_rounded, size: 18, color: colors.inkPrimary),
                     const SizedBox(width: 10),
-                    Text(
-                      'Export GeoJSON (RFC 7946)',
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                    ),
+                    Text('Export GeoJSON (RFC 7946)', style: AppTextStyles.body(fontSize: 13, color: colors.inkPrimary, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -411,16 +395,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 value: 'kml',
                 child: Row(
                   children: [
-                    const Icon(Icons.public_rounded, size: 18, color: Color(0xFFFFD600)),
+                    Icon(Icons.public_rounded, size: 18, color: colors.statusWarning),
                     const SizedBox(width: 10),
-                    Text(
-                      'Export Google Earth (KML)',
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                    ),
+                    Text('Export Google Earth (KML)', style: AppTextStyles.body(fontSize: 13, color: colors.inkPrimary, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -428,16 +405,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 value: 'csv',
                 child: Row(
                   children: [
-                    const Icon(Icons.table_chart_rounded, size: 18, color: Color(0xFFFF9100)),
+                    Icon(Icons.table_chart_rounded, size: 18, color: colors.inkSecondary),
                     const SizedBox(width: 10),
-                    Text(
-                      'Export Telemetri (CSV)',
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                    ),
+                    Text('Export Telemetri (CSV)', style: AppTextStyles.body(fontSize: 13, color: colors.inkPrimary, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -445,7 +415,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
           ),
           IconButton(
             tooltip: s.deleteRouteTooltip,
-            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+            icon: Icon(Icons.delete_outline_rounded, color: colors.statusDanger),
             onPressed: _confirmDeleteTrip,
           ),
           const SizedBox(width: 4),
@@ -899,10 +869,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     CompletedTrip trip,
   ) {
     final s = ref.watch(appStringsProvider);
+    final colors = AppTheme.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: PremiumGlass(
-        borderRadius: BorderRadius.circular(24),
+      child: EditorialCard(
+        borderRadius: AppTheme.borderRadiusCard,
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -911,19 +882,18 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  s.tripMetricsTitle,
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
+                  s.tripMetricsTitle.toUpperCase(),
+                  style: AppTextStyles.hudLabel(
+                    fontSize: 10.5,
                     letterSpacing: 1.5,
-                    color: isDark ? Colors.white60 : const Color(0xFF64748B),
-                    fontWeight: FontWeight.bold,
+                    color: colors.inkSecondary,
                   ),
                 ),
                 Text(
                   trip.formattedTimeRange,
-                  style: GoogleFonts.inter(
+                  style: AppTextStyles.monoMetric(
                     fontSize: 12,
-                    color: isDark ? Colors.white70 : const Color(0xFF475569),
+                    color: colors.inkPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -934,85 +904,85 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               children: [
                 Expanded(
                   child: _TelemetryTile(
-                    label: s.metricDistance, 
-                    value: trip.formattedDistance, 
-                    color: isDark ? const Color(0xFF00E676) : const Color(0xFF059669),
+                    label: s.metricDistance,
+                    value: trip.formattedDistance,
+                    color: colors.statusOnline,
                   ),
                 ),
                 Expanded(
                   child: _TelemetryTile(
-                    label: s.metricTotalDuration, 
-                    value: trip.formattedDuration, 
-                    color: isDark ? const Color(0xFFFFD600) : const Color(0xFFD97706),
+                    label: s.metricTotalDuration,
+                    value: trip.formattedDuration,
+                    color: colors.inkPrimary,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            Divider(color: isDark ? Colors.white10 : Colors.black12, height: 1),
+            Divider(color: colors.hairlineBorder),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: _TelemetryTile(
-                    label: s.metricMovingTime, 
-                    value: trip.formattedMovingDuration, 
-                    color: isDark ? const Color(0xFF00E676) : const Color(0xFF059669),
+                    label: s.metricMovingTime,
+                    value: trip.formattedMovingDuration,
+                    color: colors.statusOnline,
                   ),
                 ),
                 Expanded(
                   child: _TelemetryTile(
-                    label: s.metricStoppedTime, 
-                    value: trip.formattedStoppedDuration, 
-                    color: isDark ? const Color(0xFFFF9100) : const Color(0xFFD97706),
+                    label: s.metricStoppedTime,
+                    value: trip.formattedStoppedDuration,
+                    color: colors.statusWarning,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            Divider(color: isDark ? Colors.white10 : Colors.black12, height: 1),
+            Divider(color: colors.hairlineBorder),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: _TelemetryTile(
-                    label: s.metricAvgPace, 
-                    value: trip.formattedPace, 
-                    color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
+                    label: s.metricAvgPace,
+                    value: trip.formattedPace,
+                    color: colors.inkPrimary,
                   ),
                 ),
                 Expanded(
                   child: _TelemetryTile(
-                    label: s.metricAvgSpeed, 
-                    value: trip.formattedAvgSpeed, 
-                    color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+                    label: s.metricAvgSpeed,
+                    value: trip.formattedAvgSpeed,
+                    color: colors.inkPrimary,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            Divider(color: isDark ? Colors.white10 : Colors.black12, height: 1),
+            Divider(color: colors.hairlineBorder),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: _TelemetryTile(
-                    label: s.metricTopSpeed, 
-                    value: trip.formattedMaxSpeed, 
-                    color: isDark ? const Color(0xFFFF1744) : const Color(0xFFDC2626),
+                    label: s.metricTopSpeed,
+                    value: trip.formattedMaxSpeed,
+                    color: colors.statusDanger,
                   ),
                 ),
                 Expanded(
                   child: _TelemetryTile(
-                    label: s.metricMaxGradient, 
-                    value: trip.formattedMaxGradient, 
-                    color: isDark ? const Color(0xFFFF5252) : const Color(0xFFE11D48),
+                    label: s.metricMaxGradient,
+                    value: trip.formattedMaxGradient,
+                    color: colors.statusWarning,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            Divider(color: isDark ? Colors.white10 : Colors.black12, height: 1),
+            Divider(color: colors.hairlineBorder),
             const SizedBox(height: 16),
             ListenableBuilder(
               listenable: _playbackController,
@@ -1026,7 +996,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
             ),
             if (trip.splits.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Divider(color: isDark ? Colors.white10 : Colors.black12, height: 1),
+              Divider(color: colors.hairlineBorder),
               const SizedBox(height: 16),
               _SplitsTable(splits: trip.splits, isDark: isDark, title: s.kmSplitsTitle),
             ],
@@ -1164,28 +1134,25 @@ class _TelemetryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppTheme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label, 
-          style: GoogleFonts.inter(
-            fontSize: 10, 
-            letterSpacing: 1.5, 
-            color: isDark ? Colors.white60 : const Color(0xFF64748B),
-            fontWeight: FontWeight.bold,
+          label.toUpperCase(),
+          style: AppTextStyles.hudLabel(
+            fontSize: 10,
+            letterSpacing: 1.4,
+            color: colors.inkSecondary,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: GoogleFonts.inter(
-            fontSize: 18, 
-            fontWeight: FontWeight.bold, 
+          style: AppTextStyles.monoMetric(
+            fontSize: 18,
             color: color,
-            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
@@ -1206,6 +1173,7 @@ class _HeatmapLegendRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppTheme.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1220,11 +1188,9 @@ class _HeatmapLegendRow extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: GoogleFonts.inter(
+          style: AppTextStyles.hudLabel(
             fontSize: 9,
-            fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white70 : Colors.black87,
-            fontFeatures: const [FontFeature.tabularFigures()],
+            color: colors.inkPrimary,
           ),
         ),
       ],

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import '../models/trip_history_model.dart';
 import '../providers/tracker_providers.dart';
+import '../utils/app_theme.dart';
 
 class ElevationChart extends ConsumerStatefulWidget {
   final CompletedTrip trip;
@@ -42,7 +43,8 @@ class _ElevationChartState extends ConsumerState<ElevationChart> {
   }
 
   void _initAltitudeData() {
-    final pointsWithAlt = widget.trip.routePoints.where((p) => p.altitude != null).toList();
+    final pointsWithAlt =
+        widget.trip.routePoints.where((p) => p.altitude != null).toList();
     if (pointsWithAlt.length < 2) {
       _altitudes = const [];
       _hasValidData = false;
@@ -57,32 +59,34 @@ class _ElevationChartState extends ConsumerState<ElevationChart> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(appStringsProvider);
+    final colors = AppTheme.of(context);
+
     if (!_hasValidData) {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
         alignment: Alignment.center,
         child: Text(
           s.noElevationData,
-          style: GoogleFonts.inter(
-            fontSize: 12,
-            color: widget.isDark ? Colors.white38 : Colors.black38,
-          ),
+          style: AppTextStyles.body(fontSize: 12.5, color: colors.inkSecondary),
         ),
       );
     }
 
-    final effectiveFraction = _selectedXFraction ?? widget.externalCursorFraction;
+    final effectiveFraction =
+        _selectedXFraction ?? widget.externalCursorFraction;
 
-    // Selected point inspection
     int? selectedIndex;
     double? selectedAlt;
     double? selectedDistKm;
     if (effectiveFraction != null) {
-      selectedIndex = (effectiveFraction * (_altitudes.length - 1)).round().clamp(0, _altitudes.length - 1);
+      selectedIndex = (effectiveFraction * (_altitudes.length - 1))
+          .round()
+          .clamp(0, _altitudes.length - 1);
       selectedAlt = _altitudes[selectedIndex];
 
       final totalDistM = widget.trip.distanceMeters;
-      final distFraction = (selectedIndex / (_altitudes.length - 1)).clamp(0.0, 1.0);
+      final distFraction =
+          (selectedIndex / (_altitudes.length - 1)).clamp(0.0, 1.0);
       selectedDistKm = (totalDistM * distFraction) / 1000;
     }
 
@@ -93,40 +97,35 @@ class _ElevationChartState extends ConsumerState<ElevationChart> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              s.elevationProfile,
-              style: GoogleFonts.inter(
-                fontSize: 11,
+              s.elevationProfile.toUpperCase(),
+              style: AppTextStyles.hudLabel(
+                fontSize: 10.5,
                 letterSpacing: 1.5,
-                color: widget.isDark ? Colors.white60 : const Color(0xFF64748B),
-                fontWeight: FontWeight.bold,
+                color: colors.inkSecondary,
               ),
             ),
             if (selectedAlt != null && selectedDistKm != null)
               Text(
                 'KM ${selectedDistKm.toStringAsFixed(2)} • ${selectedAlt.toStringAsFixed(1)} m',
-                style: GoogleFonts.inter(
+                style: AppTextStyles.monoMetric(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: widget.isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: colors.inkPrimary,
                 ),
               )
             else
               Text(
                 '${widget.trip.formattedMinAltitude} / ${widget.trip.formattedMaxAltitude}',
-                style: GoogleFonts.inter(
+                style: AppTextStyles.monoMetric(
                   fontSize: 11,
+                  color: colors.inkSecondary,
                   fontWeight: FontWeight.w600,
-                  color: widget.isDark ? Colors.white54 : const Color(0xFF64748B),
-                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
           ],
         ),
         const SizedBox(height: 12),
-        // Chart Area with Gesture Detection
         SizedBox(
-          height: 110,
+          height: 112,
           width: double.infinity,
           child: GestureDetector(
             onHorizontalDragUpdate: (details) {
@@ -138,9 +137,8 @@ class _ElevationChartState extends ConsumerState<ElevationChart> {
                 });
               }
             },
-            onHorizontalDragEnd: (_) {
-              setState(() => _selectedXFraction = null);
-            },
+            onHorizontalDragEnd: (_) =>
+                setState(() => _selectedXFraction = null),
             onTapDown: (details) {
               final box = context.findRenderObject() as RenderBox?;
               if (box != null) {
@@ -150,22 +148,21 @@ class _ElevationChartState extends ConsumerState<ElevationChart> {
                 });
               }
             },
-            onTapUp: (_) {
-              setState(() => _selectedXFraction = null);
-            },
+            onTapUp: (_) => setState(() => _selectedXFraction = null),
             child: CustomPaint(
               painter: _ElevationChartPainter(
                 altitudes: _altitudes,
                 minAlt: _minAlt,
                 maxAlt: _maxAlt,
-                isDark: widget.isDark,
+                lineColor: colors.inkPrimary,
+                guideColor: colors.inkSecondary,
+                dotBorderColor: colors.surface,
                 selectedFraction: effectiveFraction,
               ),
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        // Elevation Gain & Loss Badges
+        const SizedBox(height: 14),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -173,29 +170,25 @@ class _ElevationChartState extends ConsumerState<ElevationChart> {
               icon: Icons.trending_up_rounded,
               label: s.gain,
               value: widget.trip.formattedElevationGain,
-              color: const Color(0xFF00E676),
-              isDark: widget.isDark,
+              accentColor: colors.statusOnline,
             ),
             _Badge(
               icon: Icons.trending_down_rounded,
               label: s.loss,
               value: widget.trip.formattedElevationLoss,
-              color: const Color(0xFFFF5252),
-              isDark: widget.isDark,
+              accentColor: colors.statusDanger,
             ),
             _Badge(
               icon: Icons.vertical_align_bottom_rounded,
               label: 'MIN',
               value: widget.trip.formattedMinAltitude,
-              color: const Color(0xFF00E5FF),
-              isDark: widget.isDark,
+              accentColor: colors.inkPrimary,
             ),
             _Badge(
               icon: Icons.vertical_align_top_rounded,
               label: 'MAX',
               value: widget.trip.formattedMaxAltitude,
-              color: const Color(0xFFFFD600),
-              isDark: widget.isDark,
+              accentColor: colors.statusWarning,
             ),
           ],
         ),
@@ -208,34 +201,32 @@ class _Badge extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  final Color color;
-  final bool isDark;
+  final Color accentColor;
 
   const _Badge({
     required this.icon,
     required this.label,
     required this.value,
-    required this.color,
-    required this.isDark,
+    required this.accentColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 12, color: color),
+            Icon(icon, size: 12, color: accentColor),
             const SizedBox(width: 4),
             Text(
-              label,
-              style: GoogleFonts.inter(
+              label.toUpperCase(),
+              style: AppTextStyles.hudLabel(
                 fontSize: 9,
                 letterSpacing: 1.0,
-                color: isDark ? Colors.white54 : const Color(0xFF64748B),
-                fontWeight: FontWeight.bold,
+                color: colors.inkSecondary,
               ),
             ),
           ],
@@ -243,11 +234,9 @@ class _Badge extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           value,
-          style: GoogleFonts.inter(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: color,
-            fontFeatures: const [FontFeature.tabularFigures()],
+          style: AppTextStyles.monoMetric(
+            fontSize: 12.5,
+            color: colors.inkPrimary,
           ),
         ),
       ],
@@ -259,14 +248,18 @@ class _ElevationChartPainter extends CustomPainter {
   final List<double> altitudes;
   final double minAlt;
   final double maxAlt;
-  final bool isDark;
+  final Color lineColor;
+  final Color guideColor;
+  final Color dotBorderColor;
   final double? selectedFraction;
 
   _ElevationChartPainter({
     required this.altitudes,
     required this.minAlt,
     required this.maxAlt,
-    required this.isDark,
+    required this.lineColor,
+    required this.guideColor,
+    required this.dotBorderColor,
     this.selectedFraction,
   });
 
@@ -285,8 +278,6 @@ class _ElevationChartPainter extends CustomPainter {
 
     for (int i = 0; i < altitudes.length; i++) {
       final x = i * stepX;
-      // Invert Y: higher altitude is higher on canvas (smaller y)
-      // Leave 10px padding top and bottom
       final normalizedAlt = (altitudes[i] - minAlt) / range;
       final y = height - 10 - (normalizedAlt * (height - 20));
 
@@ -303,19 +294,13 @@ class _ElevationChartPainter extends CustomPainter {
     fillPath.lineTo(width, height);
     fillPath.close();
 
-    // Gradient fill
     final gradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: isDark
-          ? [
-              const Color(0xFF00E5FF).withValues(alpha: 0.35),
-              const Color(0xFF00E5FF).withValues(alpha: 0.0),
-            ]
-          : [
-              const Color(0xFF0284C7).withValues(alpha: 0.25),
-              const Color(0xFF0284C7).withValues(alpha: 0.0),
-            ],
+      colors: [
+        lineColor.withValues(alpha: 0.18),
+        lineColor.withValues(alpha: 0.0),
+      ],
     );
 
     final fillPaint = Paint()
@@ -323,35 +308,35 @@ class _ElevationChartPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     canvas.drawPath(fillPath, fillPaint);
 
-    // Line stroke
     final linePaint = Paint()
-      ..color = isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7)
-      ..strokeWidth = 2.5
+      ..color = lineColor
+      ..strokeWidth = 2.0
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(linePath, linePaint);
 
-    // Scrubber vertical indicator
     if (selectedFraction != null) {
       final scrubX = selectedFraction! * width;
-      final index = (selectedFraction! * (altitudes.length - 1)).round().clamp(0, altitudes.length - 1);
+      final index = (selectedFraction! * (altitudes.length - 1))
+          .round()
+          .clamp(0, altitudes.length - 1);
       final normalizedAlt = (altitudes[index] - minAlt) / range;
       final scrubY = height - 10 - (normalizedAlt * (height - 20));
 
       final guidePaint = Paint()
-        ..color = isDark ? Colors.white60 : Colors.black45
+        ..color = guideColor.withValues(alpha: 0.55)
         ..strokeWidth = 1.0
         ..style = PaintingStyle.stroke;
       canvas.drawLine(Offset(scrubX, 0), Offset(scrubX, height), guidePaint);
 
       final dotPaint = Paint()
-        ..color = isDark ? const Color(0xFFFFD600) : const Color(0xFFD97706)
+        ..color = lineColor
         ..style = PaintingStyle.fill;
       canvas.drawCircle(Offset(scrubX, scrubY), 4.5, dotPaint);
 
       final dotRingPaint = Paint()
-        ..color = isDark ? Colors.black : Colors.white
+        ..color = dotBorderColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5;
       canvas.drawCircle(Offset(scrubX, scrubY), 4.5, dotRingPaint);
@@ -362,6 +347,6 @@ class _ElevationChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _ElevationChartPainter oldDelegate) {
     return oldDelegate.selectedFraction != selectedFraction ||
         oldDelegate.altitudes != altitudes ||
-        oldDelegate.isDark != isDark;
+        oldDelegate.lineColor != lineColor;
   }
 }

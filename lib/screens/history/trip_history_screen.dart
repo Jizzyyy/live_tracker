@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import '../../providers/tracker_providers.dart';
-import '../../utils/ui_helpers.dart';
+import '../../utils/app_theme.dart';
 import '../../utils/custom_snackbar.dart';
+import '../../utils/ui_helpers.dart';
 import 'trip_detail_screen.dart';
 
 class TripHistoryScreen extends ConsumerWidget {
@@ -15,27 +17,27 @@ class TripHistoryScreen extends ConsumerWidget {
     final sortOption = ref.watch(tripSortOptionProvider);
     final trips = ref.watch(sortedTripHistoryProvider);
     final s = ref.watch(appStringsProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppTheme.of(context);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: colors.canvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(
           s.tripHistoryTitle,
-          style: GoogleFonts.inter(
-            fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : const Color(0xFF0D1117),
-            fontSize: 18,
+          style: AppTextStyles.editorialHeadline(
+            fontSize: 23,
+            color: colors.inkPrimary,
           ),
         ),
-        iconTheme: IconThemeData(
-          color: isDark ? Colors.white : const Color(0xFF0D1117),
-        ),
+        iconTheme: IconThemeData(color: colors.inkPrimary),
         actions: [
           if (rawTrips.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.delete_sweep_outlined, color: Colors.redAccent),
+              icon: Icon(
+                Icons.delete_sweep_outlined,
+                color: colors.statusDanger,
+              ),
               tooltip: s.deleteAllConfirm,
               onPressed: () => _showClearDialog(context, ref),
             ),
@@ -43,353 +45,493 @@ class TripHistoryScreen extends ConsumerWidget {
       ),
       body: trips.isEmpty
           ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.route_outlined, 
-                    size: 64, 
-                    color: isDark ? Colors.white.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.2),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    s.noTripsYet, 
-                    style: GoogleFonts.inter(
-                      color: isDark ? Colors.white70 : const Color(0xFF4A5568), 
-                      fontSize: 16,
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 76,
+                      height: 76,
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: colors.hairlineBorder),
+                      ),
+                      child: Icon(
+                        Icons.route_outlined,
+                        size: 34,
+                        color: colors.inkSecondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    s.startRidingPrompt, 
-                    style: GoogleFonts.inter(
-                      color: isDark ? Colors.white38 : const Color(0xFF718096), 
-                      fontSize: 13,
+                    const SizedBox(height: 20),
+                    Text(
+                      s.noTripsYet,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.editorialHeadline(
+                        fontSize: 22,
+                        color: colors.inkPrimary,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      s.startRidingPrompt,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.body(
+                        fontSize: 13.5,
+                        color: colors.inkSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             )
-          : ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              itemCount: trips.length + 1,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  final totalDistM = trips.fold<double>(0.0, (acc, t) => acc + t.distanceMeters);
-                  final totalSecs = trips.fold<int>(0, (acc, t) => acc + t.durationSeconds);
-                  final distKm = totalDistM / 1000;
-                  final totalHours = (totalSecs / 3600).toStringAsFixed(1);
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: ListView.builder(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  itemCount: trips.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      final totalDistM = trips.fold<double>(
+                        0.0,
+                        (acc, t) => acc + t.distanceMeters,
+                      );
+                      final totalSecs = trips.fold<int>(
+                        0,
+                        (acc, t) => acc + t.durationSeconds,
+                      );
+                      final distKm = totalDistM / 1000;
+                      final totalHours = (totalSecs / 3600).toStringAsFixed(1);
 
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    child: PremiumGlass(
-                      borderRadius: BorderRadius.circular(20),
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.lifetimeTotals,
-                            style: GoogleFonts.inter(
-                              fontSize: 10,
-                              letterSpacing: 1.5,
-                              color: isDark ? Colors.white60 : const Color(0xFF64748B),
-                              fontWeight: FontWeight.bold,
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: EditorialCard(
+                          padding: const EdgeInsets.all(18),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s.lifetimeTotals.toUpperCase(),
+                                style: AppTextStyles.hudLabel(
+                                  fontSize: 10,
+                                  letterSpacing: 1.5,
+                                  color: colors.inkSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _LifetimeMetric(
+                                      value: distKm < 10
+                                          ? '${distKm.toStringAsFixed(2)} km'
+                                          : '${distKm.toStringAsFixed(1)} km',
+                                      label: s.distanceShort,
+                                      accentColor: colors.statusOnline,
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 1,
+                                    height: 30,
+                                    color: colors.hairlineBorder,
+                                  ),
+                                  Expanded(
+                                    child: _LifetimeMetric(
+                                      value: '${totalHours}h',
+                                      label: s.durationShort,
+                                      accentColor: colors.inkPrimary,
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 1,
+                                    height: 30,
+                                    color: colors.hairlineBorder,
+                                  ),
+                                  Expanded(
+                                    child: _LifetimeMetric(
+                                      value: '${rawTrips.length}',
+                                      label: s.sessionsShort,
+                                      accentColor: colors.inkPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Divider(color: colors.hairlineBorder),
+                              const SizedBox(height: 12),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      s.sortBy.toUpperCase(),
+                                      style: AppTextStyles.hudLabel(
+                                        fontSize: 9.5,
+                                        letterSpacing: 1.1,
+                                        color: colors.inkSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    _SortPill(
+                                      label: s.sortNewest,
+                                      selected:
+                                          sortOption == TripSortOption.newest,
+                                      onTap: () => ref
+                                          .read(tripSortOptionProvider.notifier)
+                                          .state = TripSortOption.newest,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    _SortPill(
+                                      label: s.sortDistance,
+                                      selected: sortOption ==
+                                          TripSortOption.longestDistance,
+                                      onTap: () => ref
+                                              .read(
+                                                  tripSortOptionProvider.notifier)
+                                              .state =
+                                          TripSortOption.longestDistance,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    _SortPill(
+                                      label: s.sortDuration,
+                                      selected: sortOption ==
+                                          TripSortOption.longestDuration,
+                                      onTap: () => ref
+                                              .read(
+                                                  tripSortOptionProvider.notifier)
+                                              .state =
+                                          TripSortOption.longestDuration,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    final trip = trips[index - 1];
+                    return Dismissible(
+                      key: Key(trip.id),
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 22),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: colors.statusDanger.withValues(alpha: 0.14),
+                          borderRadius: AppTheme.borderRadiusCard,
+                          border: Border.all(
+                            color: colors.statusDanger.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          color: colors.statusDanger,
+                          size: 26,
+                        ),
+                      ),
+                      confirmDismiss: (_) => _confirmDelete(context),
+                      onDismissed: (_) {
+                        ref
+                            .read(tripHistoryProvider.notifier)
+                            .deleteTrip(trip.id);
+                        CustomSnackbar.show(
+                          context,
+                          message: 'Trip deleted',
+                          type: SnackbarType.info,
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: EditorialCard(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => TripDetailScreen(trip: trip),
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Column(
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    distKm < 10 ? '${distKm.toStringAsFixed(2)} km' : '${distKm.toStringAsFixed(1)} km',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark ? const Color(0xFF00E676) : const Color(0xFF059669),
-                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                  Expanded(
+                                    child: Text(
+                                      trip.displayTitle,
+                                      style: AppTextStyles.editorialHeadline(
+                                        fontSize: 18,
+                                        color: colors.inkPrimary,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(s.distanceShort, style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey)),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: colors.surfaceElevated,
+                                      borderRadius: AppTheme.borderRadiusPill,
+                                      border: Border.all(
+                                        color: colors.hairlineBorder,
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      trip.formattedTimeRange.split(' ')[0],
+                                      style: AppTextStyles.monoMetric(
+                                        fontSize: 11,
+                                        color: colors.inkSecondary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
-                              Column(
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 14,
+                                runSpacing: 6,
                                 children: [
-                                  Text(
-                                    '${totalHours}h',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark ? const Color(0xFFFFD600) : const Color(0xFFD97706),
-                                      fontFeatures: const [FontFeature.tabularFigures()],
-                                    ),
+                                  _StatChip(
+                                    icon: Icons.route_outlined,
+                                    value: trip.formattedDistance,
+                                    color: colors.statusOnline,
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(s.durationShort, style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey)),
+                                  _StatChip(
+                                    icon: Icons.timer_outlined,
+                                    value: trip.formattedDuration,
+                                    color: colors.inkPrimary,
+                                  ),
+                                  _StatChip(
+                                    icon: Icons.speed_rounded,
+                                    value: trip.formattedAvgSpeed,
+                                    color: colors.inkSecondary,
+                                  ),
                                 ],
                               ),
-                              Column(
+                              const SizedBox(height: 10),
+                              Divider(color: colors.hairlineBorder),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    '${rawTrips.length}',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
-                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                    'Pace ${trip.formattedPace}',
+                                    style: AppTextStyles.monoMetric(
+                                      fontSize: 11.5,
+                                      color: colors.inkPrimary,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(s.sessionsShort, style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey)),
+                                  Text(
+                                    '${trip.routePoints.length} pts',
+                                    style: AppTextStyles.monoMetric(
+                                      fontSize: 11,
+                                      color: colors.inkSecondary,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
                           ),
-                          const SizedBox(height: 14),
-                          Divider(height: 1, color: isDark ? Colors.white12 : Colors.black12),
-                          const SizedBox(height: 10),
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                Text(
-                                  s.sortBy,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 9,
-                                    letterSpacing: 1.0,
-                                    color: isDark ? Colors.white54 : Colors.black45,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                ChoiceChip(
-                                  label: Text(s.sortNewest),
-                                  selected: sortOption == TripSortOption.newest,
-                                  labelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-                                  onSelected: (_) => ref.read(tripSortOptionProvider.notifier).state = TripSortOption.newest,
-                                ),
-                                const SizedBox(width: 6),
-                                ChoiceChip(
-                                  label: Text(s.sortDistance),
-                                  selected: sortOption == TripSortOption.longestDistance,
-                                  labelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-                                  onSelected: (_) => ref.read(tripSortOptionProvider.notifier).state = TripSortOption.longestDistance,
-                                ),
-                                const SizedBox(width: 6),
-                                ChoiceChip(
-                                  label: Text(s.sortDuration),
-                                  selected: sortOption == TripSortOption.longestDuration,
-                                  labelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-                                  onSelected: (_) => ref.read(tripSortOptionProvider.notifier).state = TripSortOption.longestDuration,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                final trip = trips[index - 1];
-                return Dismissible(
-                  key: Key(trip.id),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 20),
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.redAccent.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.redAccent.withValues(alpha: 0.4)),
-                    ),
-                    child: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 28),
-                  ),
-                  confirmDismiss: (_) async {
-                    return await _confirmDelete(context, trip.id);
-                  },
-                  onDismissed: (_) {
-                    ref.read(tripHistoryProvider.notifier).deleteTrip(trip.id);
-                    CustomSnackbar.show(context, message: 'Trip deleted', type: SnackbarType.info);
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: PremiumGlass(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TripDetailScreen(trip: trip))),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    trip.displayTitle,
-                                    style: GoogleFonts.inter(
-                                      fontWeight: FontWeight.bold, 
-                                      fontSize: 16, 
-                                      color: isDark ? Colors.white : const Color(0xFF0D1117),
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    trip.formattedTimeRange.split(' ')[0],
-                                    style: GoogleFonts.inter(
-                                      fontSize: 11, 
-                                      color: isDark ? Colors.white70 : const Color(0xFF4A5568),
-                                      fontWeight: FontWeight.w600,
-                                      fontFeatures: const [FontFeature.tabularFigures()],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                _StatChip(
-                                  icon: Icons.route, 
-                                  value: trip.formattedDistance, 
-                                  color: isDark ? const Color(0xFF00E676) : const Color(0xFF059669),
-                                ),
-                                const SizedBox(width: 12),
-                                _StatChip(
-                                  icon: Icons.timer_outlined, 
-                                  value: trip.formattedDuration, 
-                                  color: isDark ? const Color(0xFFFFD600) : const Color(0xFFD97706),
-                                ),
-                                const SizedBox(width: 12),
-                                _StatChip(
-                                  icon: Icons.speed, 
-                                  value: trip.formattedAvgSpeed, 
-                                  color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Pace: ${trip.formattedPace}',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 11, 
-                                    color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
-                                    fontWeight: FontWeight.w600,
-                                    fontFeatures: const [FontFeature.tabularFigures()],
-                                  ),
-                                ),
-                                Text(
-                                  '${trip.routePoints.length} pts',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 11, 
-                                    color: isDark ? Colors.white38 : const Color(0xFF94A3B8),
-                                    fontFeatures: const [FontFeature.tabularFigures()],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
                         ),
                       ),
-                    ),
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+              ),
             ),
     );
   }
 
-  Future<bool> _confirmDelete(BuildContext context, String id) async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  Future<bool> _confirmDelete(BuildContext context) async {
+    final colors = AppTheme.of(context);
     return await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF12151B) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'Delete this trip?',
-          style: GoogleFonts.inter(
-            fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : const Color(0xFF0D1117),
-          ),
-        ),
-        content: Text(
-          'This action will permanently delete this route record.',
-          style: TextStyle(
-            color: isDark ? Colors.white70 : const Color(0xFF4A5568),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              'CANCEL',
-              style: TextStyle(color: isDark ? Colors.white60 : Colors.black54),
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: colors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppTheme.borderRadiusCard,
+              side: BorderSide(color: colors.hairlineBorder),
             ),
+            title: Text(
+              'Delete this trip?',
+              style: AppTextStyles.editorialHeadline(
+                fontSize: 20,
+                color: colors.inkPrimary,
+              ),
+            ),
+            content: Text(
+              'This action will permanently delete this route record.',
+              style: AppTextStyles.body(
+                fontSize: 14,
+                color: colors.inkSecondary,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(
+                  'Cancel',
+                  style: AppTextStyles.title(
+                    fontSize: 13.5,
+                    color: colors.inkSecondary,
+                  ),
+                ),
+              ),
+              EditorialPillButton(
+                label: 'Delete',
+                variant: EditorialButtonVariant.danger,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                onPressed: () => Navigator.pop(ctx, true),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('DELETE', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    ) ?? false;
+        ) ??
+        false;
   }
 
   void _showClearDialog(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppTheme.of(context);
     final s = ref.read(appStringsProvider);
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF12151B) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppTheme.borderRadiusCard,
+          side: BorderSide(color: colors.hairlineBorder),
+        ),
         title: Text(
           s.clearAllHistoryTitle,
-          style: GoogleFonts.inter(
-            fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : const Color(0xFF0D1117),
+          style: AppTextStyles.editorialHeadline(
+            fontSize: 20,
+            color: colors.inkPrimary,
           ),
         ),
         content: Text(
           s.clearAllHistoryDesc,
-          style: TextStyle(
-            color: isDark ? Colors.white70 : const Color(0xFF4A5568),
-          ),
+          style: AppTextStyles.body(fontSize: 14, color: colors.inkSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               s.cancel,
-              style: TextStyle(color: isDark ? Colors.white60 : Colors.black54),
+              style: AppTextStyles.title(
+                fontSize: 13.5,
+                color: colors.inkSecondary,
+              ),
             ),
           ),
-          TextButton(
+          EditorialPillButton(
+            label: s.deleteAllConfirm,
+            variant: EditorialButtonVariant.danger,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             onPressed: () {
               ref.read(tripHistoryProvider.notifier).clearAll();
               Navigator.pop(ctx);
-              CustomSnackbar.show(context, message: s.allHistoryCleared, type: SnackbarType.info);
+              CustomSnackbar.show(
+                context,
+                message: s.allHistoryCleared,
+                type: SnackbarType.info,
+              );
             },
-            child: Text(s.deleteAllConfirm, style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LifetimeMetric extends StatelessWidget {
+  final String value;
+  final String label;
+  final Color accentColor;
+
+  const _LifetimeMetric({
+    required this.value,
+    required this.label,
+    required this.accentColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.of(context);
+    return Column(
+      children: [
+        Text(
+          value,
+          style: AppTextStyles.monoMetric(
+            fontSize: 18,
+            color: accentColor,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          label.toUpperCase(),
+          style: AppTextStyles.hudLabel(
+            fontSize: 9.5,
+            color: colors.inkSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SortPill extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _SortPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.of(context);
+    return Material(
+      color: selected ? colors.pillPrimaryBg : colors.surfaceElevated,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: selected ? colors.pillPrimaryBg : colors.hairlineBorder,
+          width: 0.8,
+        ),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Text(
+            label,
+            style: AppTextStyles.caption(
+              fontSize: 11,
+              color: selected ? colors.pillPrimaryFg : colors.inkSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -399,22 +541,26 @@ class _StatChip extends StatelessWidget {
   final IconData icon;
   final String value;
   final Color color;
-  const _StatChip({required this.icon, required this.value, required this.color});
+  const _StatChip({
+    required this.icon,
+    required this.value,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppTheme.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 14, color: color),
-        const SizedBox(width: 4),
+        const SizedBox(width: 5),
         Text(
           value,
-          style: GoogleFonts.inter(
+          style: AppTextStyles.monoMetric(
             fontSize: 13,
-            fontWeight: FontWeight.bold,
-            color: color,
-            fontFeatures: const [FontFeature.tabularFigures()],
+            color: colors.inkPrimary,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
