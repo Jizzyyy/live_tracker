@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
+
 import '../../models/tracker_models.dart';
 import '../../providers/tracker_providers.dart';
-import '../../utils/ui_helpers.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/geo_bearing_helper.dart';
+import '../../utils/ui_helpers.dart';
 
 class PoiDetailSheet extends ConsumerWidget {
   final SharedPoi poi;
@@ -16,9 +16,8 @@ class PoiDetailSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final s = ref.watch(appStringsProvider);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = AppTheme.of(context);
 
     final posAsync = ref.watch(locationStreamProvider);
     double? distMeters;
@@ -36,7 +35,7 @@ class PoiDetailSheet extends ConsumerWidget {
       cardinal = GeoBearingHelper.bearingToCardinal(bearingDeg);
 
       final speedKmh = pos.speed * 3.6;
-      final effectiveSpeedMps = speedKmh > 5.0 ? pos.speed : (30.0 / 3.6); // default to 30km/h cruising pace
+      final effectiveSpeedMps = speedKmh > 5.0 ? pos.speed : (30.0 / 3.6);
       if (effectiveSpeedMps > 0 && distMeters > 0) {
         final etaSeconds = (distMeters / effectiveSpeedMps).round();
         if (etaSeconds < 60) {
@@ -51,70 +50,47 @@ class PoiDetailSheet extends ConsumerWidget {
     }
 
     final categoryConfig = switch (poi.category) {
-      PoiCategory.rendezvous => (name: 'Titik Kumpul', icon: Icons.flag_rounded, color: AppTheme.primaryCyan),
-      PoiCategory.fuel => (name: 'SPBU', icon: Icons.local_gas_station_rounded, color: AppTheme.warningAmber),
-      PoiCategory.hazard => (name: 'Bahaya / Rintangan', icon: Icons.warning_amber_rounded, color: AppTheme.dangerRed),
-      PoiCategory.rest => (name: 'Rest Area', icon: Icons.hotel_rounded, color: AppTheme.secondaryGreen),
+      PoiCategory.rendezvous => (
+          name: 'Titik Kumpul',
+          icon: Icons.flag_rounded,
+          color: colors.inkPrimary,
+        ),
+      PoiCategory.fuel => (
+          name: 'SPBU',
+          icon: Icons.local_gas_station_rounded,
+          color: colors.statusWarning,
+        ),
+      PoiCategory.hazard => (
+          name: 'Bahaya / Rintangan',
+          icon: Icons.warning_amber_rounded,
+          color: colors.statusDanger,
+        ),
+      PoiCategory.rest => (
+          name: 'Rest Area',
+          icon: Icons.hotel_rounded,
+          color: colors.statusOnline,
+        ),
     };
 
-    return SafeArea(
-      child: PremiumGlass(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+    return EditorialSheetContainer(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.black12,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: categoryConfig.color.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(categoryConfig.icon, color: categoryConfig.color, size: 24),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        poi.title,
-                        style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Kategori: ${categoryConfig.name} • Dibuat oleh ${poi.createdBy}',
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          color: isDark ? Colors.white60 : Colors.black54,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            EditorialSheetHeader(
+              title: poi.title,
+              subtitle:
+                  'Kategori: ${categoryConfig.name} • Oleh ${poi.createdBy}',
+              icon: categoryConfig.icon,
+              iconColor: categoryConfig.color,
             ),
             const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDark ? AppTheme.darkCard : AppTheme.lightCard,
-                borderRadius: BorderRadius.circular(16),
-              ),
+            EditorialCard(
+              elevated: true,
+              borderRadius: AppTheme.borderRadiusInner,
+              padding: const EdgeInsets.all(14),
               child: Column(
                 children: [
                   Row(
@@ -124,20 +100,19 @@ class PoiDetailSheet extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            s.coordinatesLabel,
-                            style: GoogleFonts.inter(
+                            s.coordinatesLabel.toUpperCase(),
+                            style: AppTextStyles.hudLabel(
                               fontSize: 10,
-                              letterSpacing: 1.0,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.white54 : Colors.black45,
+                              color: colors.inkSecondary,
                             ),
                           ),
+                          const SizedBox(height: 2),
                           Text(
                             '${poi.latitude.toStringAsFixed(5)}, ${poi.longitude.toStringAsFixed(5)}',
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
+                            style: AppTextStyles.monoMetric(
+                              fontSize: 12.5,
+                              color: colors.inkPrimary,
                               fontWeight: FontWeight.w600,
-                              fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),
                         ],
@@ -147,23 +122,20 @@ class PoiDetailSheet extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              s.distanceLabel,
-                              style: GoogleFonts.inter(
+                              s.distanceLabel.toUpperCase(),
+                              style: AppTextStyles.hudLabel(
                                 fontSize: 10,
-                                letterSpacing: 1.0,
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? Colors.white54 : Colors.black45,
+                                color: colors.inkSecondary,
                               ),
                             ),
+                            const SizedBox(height: 2),
                             Text(
                               distMeters < 1000
                                   ? '${distMeters.toStringAsFixed(0)} m'
                                   : '${(distMeters / 1000).toStringAsFixed(2)} km',
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
+                              style: AppTextStyles.monoMetric(
+                                fontSize: 13,
                                 color: categoryConfig.color,
-                                fontFeatures: const [FontFeature.tabularFigures()],
                               ),
                             ),
                           ],
@@ -171,7 +143,9 @@ class PoiDetailSheet extends ConsumerWidget {
                     ],
                   ),
                   if (distMeters != null) ...[
-                    const Divider(height: 16, color: Colors.white12),
+                    const SizedBox(height: 12),
+                    Divider(color: colors.hairlineBorder),
+                    const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -180,25 +154,26 @@ class PoiDetailSheet extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                s.bearingLabel,
-                                style: GoogleFonts.inter(
+                                s.bearingLabel.toUpperCase(),
+                                style: AppTextStyles.hudLabel(
                                   fontSize: 10,
-                                  letterSpacing: 1.0,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.white54 : Colors.black45,
+                                  color: colors.inkSecondary,
                                 ),
                               ),
+                              const SizedBox(height: 2),
                               Row(
                                 children: [
-                                  Icon(Icons.explore_outlined, size: 14, color: categoryConfig.color),
+                                  Icon(
+                                    Icons.explore_outlined,
+                                    size: 14,
+                                    color: categoryConfig.color,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     '${bearingDeg.toStringAsFixed(0)}° $cardinal',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark ? Colors.white : Colors.black87,
-                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                    style: AppTextStyles.monoMetric(
+                                      fontSize: 12.5,
+                                      color: colors.inkPrimary,
                                     ),
                                   ),
                                 ],
@@ -210,25 +185,26 @@ class PoiDetailSheet extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                s.etaLabel,
-                                style: GoogleFonts.inter(
+                                s.etaLabel.toUpperCase(),
+                                style: AppTextStyles.hudLabel(
                                   fontSize: 10,
-                                  letterSpacing: 1.0,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.white54 : Colors.black45,
+                                  color: colors.inkSecondary,
                                 ),
                               ),
+                              const SizedBox(height: 2),
                               Row(
                                 children: [
-                                  const Icon(Icons.access_time_rounded, size: 14, color: Color(0xFF00E676)),
+                                  Icon(
+                                    Icons.access_time_rounded,
+                                    size: 14,
+                                    color: colors.statusOnline,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     etaStr,
-                                    style: GoogleFonts.inter(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: const Color(0xFF00E676),
-                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                    style: AppTextStyles.monoMetric(
+                                      fontSize: 12.5,
+                                      color: colors.statusOnline,
                                     ),
                                   ),
                                 ],
@@ -241,44 +217,33 @@ class PoiDetailSheet extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: categoryConfig.color,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                icon: const Icon(Icons.navigation_rounded, size: 18),
-                label: Text(s.lockTargetVectorButton, style: const TextStyle(fontWeight: FontWeight.bold)),
-                onPressed: () {
-                  HapticFeedback.mediumImpact();
-                  ref.read(navigationTargetProvider.notifier).state = LatLng(poi.latitude, poi.longitude);
-                  ref.read(navigationTargetLabelProvider.notifier).state = poi.title;
-                  Navigator.pop(context);
-                },
-              ),
+            const SizedBox(height: 18),
+            EditorialPillButton(
+              label: s.lockTargetVectorButton,
+              icon: Icons.navigation_rounded,
+              expand: true,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              onPressed: () {
+                HapticFeedback.mediumImpact();
+                ref.read(navigationTargetProvider.notifier).state =
+                    LatLng(poi.latitude, poi.longitude);
+                ref.read(navigationTargetLabelProvider.notifier).state =
+                    poi.title;
+                Navigator.pop(context);
+              },
             ),
             const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFFFF1744),
-                  side: const BorderSide(color: Color(0xFFFF1744)),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: Text(s.deletePoiButton, style: const TextStyle(fontWeight: FontWeight.bold)),
-                onPressed: () {
-                  HapticFeedback.lightImpact();
-                  ref.read(roomProvider.notifier).deletePoi(poi.id);
-                  Navigator.pop(context);
-                },
-              ),
+            EditorialPillButton(
+              label: s.deletePoiButton,
+              icon: Icons.delete_outline_rounded,
+              variant: EditorialButtonVariant.ghost,
+              expand: true,
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                ref.read(roomProvider.notifier).deletePoi(poi.id);
+                Navigator.pop(context);
+              },
             ),
           ],
         ),

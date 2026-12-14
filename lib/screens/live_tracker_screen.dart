@@ -1077,11 +1077,18 @@ class _LiveTrackerScreenState extends ConsumerState<LiveTrackerScreen>
           Consumer(
             builder: (context, ref, _) {
               final dockExpanded = ref.watch(telemetryExpandedProvider);
+              final mq = MediaQuery.of(context);
+              final targetBottom =
+                  (dockExpanded ? 360.0 : 230.0) + mq.padding.bottom;
+              final clampedBottom = targetBottom.clamp(
+                160.0,
+                (mq.size.height - 220.0).clamp(160.0, 420.0),
+              );
               return AnimatedPositioned(
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeOutCubic,
                 right: 16,
-                bottom: dockExpanded ? 380 : 240,
+                bottom: clampedBottom,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [

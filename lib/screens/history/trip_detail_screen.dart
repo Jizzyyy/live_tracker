@@ -485,7 +485,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         Polyline(
                           points: points,
                           strokeWidth: 4.5,
-                          color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
+                          color: AppTheme.of(context).inkPrimary,
                         ),
                       ],
               ),
@@ -495,13 +495,13 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                     Marker(
                       point: points.first,
                       width: 32, height: 32,
-                      child: const Icon(Icons.flag_rounded, color: Color(0xFF00E676), size: 28),
+                      child: Icon(Icons.flag_rounded, color: AppTheme.of(context).statusOnline, size: 28),
                     ),
                   if (points.length > 1)
                     Marker(
                       point: points.last,
                       width: 32, height: 32,
-                      child: const Icon(Icons.sports_score_rounded, color: Color(0xFFFF1744), size: 28),
+                      child: Icon(Icons.sports_score_rounded, color: AppTheme.of(context).statusDanger, size: 28),
                     ),
                 ],
               ),
@@ -512,6 +512,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                   final pt = _playbackController.currentPoint;
                   if (pt == null) return const SizedBox.shrink();
                   final heading = _playbackController.currentHeading ?? 0.0;
+                  final colors = AppTheme.of(context);
                   return MarkerLayer(
                     markers: [
                       Marker(
@@ -523,21 +524,21 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           angle: heading * 3.1415926535 / 180.0,
                           child: Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFF12151B),
+                              color: colors.surface,
                               shape: BoxShape.circle,
-                              border: Border.all(color: const Color(0xFFFFD600), width: 2.5),
+                              border: Border.all(color: colors.inkPrimary, width: 2.2),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFFFFD600).withValues(alpha: 0.5),
+                                  color: Colors.black.withValues(alpha: 0.28),
                                   blurRadius: 10,
-                                  spreadRadius: 2,
+                                  spreadRadius: 1,
                                 ),
                               ],
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.navigation_rounded,
-                              color: Color(0xFFFFD600),
-                              size: 22,
+                              color: colors.inkPrimary,
+                              size: 20,
                             ),
                           ),
                         ),
@@ -583,19 +584,18 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           Icons.speed_rounded,
                           size: 16,
                           color: _showSpeedHeatmap
-                              ? const Color(0xFFFFD600)
-                              : (isDark ? Colors.white38 : Colors.black38),
+                              ? AppTheme.of(context).statusWarning
+                              : AppTheme.of(context).inkSecondary,
                         ),
                         const SizedBox(width: 4),
                                 Text(
                                   'HEATMAP',
-                                  style: GoogleFonts.inter(
+                                  style: AppTextStyles.hudLabel(
                                     fontSize: 10,
-                                    fontWeight: FontWeight.bold,
                                     letterSpacing: 0.5,
                                     color: _showSpeedHeatmap
-                                        ? (isDark ? Colors.white : Colors.black87)
-                                        : (isDark ? Colors.white38 : Colors.black38),
+                                        ? AppTheme.of(context).inkPrimary
+                                        : AppTheme.of(context).inkSecondary,
                                   ),
                                 ),
                               ],
@@ -611,15 +611,15 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<MapStyleOption>(
                             value: _selectedMapStyle,
-                            dropdownColor: isDark ? const Color(0xFF12151B) : Colors.white,
+                            dropdownColor: AppTheme.of(context).surface,
                             icon: Icon(
-                              Icons.layers_outlined, 
-                              color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7), 
+                              Icons.layers_outlined,
+                              color: AppTheme.of(context).inkPrimary,
                               size: 18,
                             ),
-                            style: GoogleFonts.inter(
-                              color: isDark ? Colors.white : const Color(0xFF0D1117), 
-                              fontSize: 12, 
+                            style: AppTextStyles.caption(
+                              color: AppTheme.of(context).inkPrimary,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
                             items: ref.watch(mapStyleListProvider).map((style) {
@@ -627,8 +627,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                                 value: style,
                                 child: Text(
                                   style.name,
-                                  style: TextStyle(
-                                    color: isDark ? Colors.white : const Color(0xFF0D1117),
+                                  style: AppTextStyles.caption(
+                                    fontSize: 12,
+                                    color: AppTheme.of(context).inkPrimary,
                                   ),
                                 ),
                               );
@@ -710,43 +711,39 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               final m = (elapsedSecs ~/ 60).toString().padLeft(2, '0');
               final s = (elapsedSecs % 60).toString().padLeft(2, '0');
 
+              final colors = AppTheme.of(context);
               return PremiumGlass(
                 borderRadius: BorderRadius.circular(16),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.speed_rounded, size: 14, color: Color(0xFF00E5FF)),
+                    Icon(Icons.speed_rounded, size: 14, color: colors.inkPrimary),
                     const SizedBox(width: 4),
                     Text(
                       spd,
-                      style: GoogleFonts.inter(
+                      style: AppTextStyles.monoMetric(
                         fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black87,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: colors.inkPrimary,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(Icons.terrain_rounded, size: 14, color: Color(0xFF00E676)),
+                    Icon(Icons.terrain_rounded, size: 14, color: colors.statusOnline),
                     const SizedBox(width: 4),
                     Text(
                       alt,
-                      style: GoogleFonts.inter(
+                      style: AppTextStyles.monoMetric(
                         fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black87,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: colors.inkPrimary,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       '$m:$s',
-                      style: GoogleFonts.inter(
+                      style: AppTextStyles.monoMetric(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white60 : Colors.black54,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: colors.inkSecondary,
                       ),
                     ),
                   ],
@@ -768,6 +765,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
               final progress = _playbackController.progress;
               final speedLabel = '${_playbackController.playbackSpeed.toStringAsFixed(0)}x';
 
+              final colors = AppTheme.of(context);
               return PremiumGlass(
                 borderRadius: BorderRadius.circular(20),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -776,7 +774,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                     IconButton(
                       icon: Icon(
                         isPlaying ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
-                        color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
+                        color: colors.inkPrimary,
                         size: 32,
                       ),
                       visualDensity: VisualDensity.compact,
@@ -793,9 +791,9 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                           trackHeight: 3.5,
                           thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                           overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
-                          activeTrackColor: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
-                          inactiveTrackColor: isDark ? Colors.white12 : Colors.black12,
-                          thumbColor: isDark ? const Color(0xFFFFD600) : const Color(0xFFD97706),
+                          activeTrackColor: colors.inkPrimary,
+                          inactiveTrackColor: colors.hairlineBorder,
+                          thumbColor: colors.inkPrimary,
                         ),
                         child: Slider(
                           value: progress.clamp(0.0, 1.0),
@@ -810,7 +808,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       icon: Icon(
                         _autoFollowPlayback ? Icons.my_location_rounded : Icons.location_searching_rounded,
                         size: 20,
-                        color: _autoFollowPlayback ? const Color(0xFF00E5FF) : (isDark ? Colors.white38 : Colors.black38),
+                        color: _autoFollowPlayback ? colors.inkPrimary : colors.inkSecondary,
                       ),
                       tooltip: 'Auto-Follow',
                       visualDensity: VisualDensity.compact,
@@ -836,19 +834,15 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF1E232D) : const Color(0xFFE2E8F0),
+                          color: colors.surfaceElevated,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: isDark ? Colors.white12 : Colors.black12,
-                          ),
+                          border: Border.all(color: colors.hairlineBorder),
                         ),
                         child: Text(
                           speedLabel,
-                          style: GoogleFonts.inter(
+                          style: AppTextStyles.monoMetric(
                             fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? const Color(0xFFFFD600) : const Color(0xFFD97706),
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: colors.inkPrimary,
                           ),
                         ),
                       ),
@@ -1033,11 +1027,9 @@ class _SplitsTable extends StatelessWidget {
             ),
             Text(
               '${splits.length} KM',
-              style: GoogleFonts.inter(
+              style: AppTextStyles.monoMetric(
                 fontSize: 11,
-                color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
-                fontWeight: FontWeight.bold,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                color: AppTheme.of(context).inkPrimary,
               ),
             ),
           ],
@@ -1045,9 +1037,9 @@ class _SplitsTable extends StatelessWidget {
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
-            color: isDark ? Colors.black26 : const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
+            color: AppTheme.of(context).surfaceElevated,
+            borderRadius: AppTheme.borderRadiusInner,
+            border: Border.all(color: AppTheme.of(context).hairlineBorder),
           ),
           child: Column(
             children: [
@@ -1055,14 +1047,14 @@ class _SplitsTable extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 child: Row(
                   children: [
-                    Expanded(flex: 2, child: Text('KM', style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey))),
-                    Expanded(flex: 3, child: Text('PACE', style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey))),
-                    Expanded(flex: 3, child: Text('ELEVASI', style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey))),
-                    Expanded(flex: 3, child: Text('KECEPATAN', textAlign: TextAlign.right, style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey))),
+                    Expanded(flex: 2, child: Text('KM', style: AppTextStyles.hudLabel(fontSize: 10, color: AppTheme.of(context).inkSecondary))),
+                    Expanded(flex: 3, child: Text('PACE', style: AppTextStyles.hudLabel(fontSize: 10, color: AppTheme.of(context).inkSecondary))),
+                    Expanded(flex: 3, child: Text('ELEVASI', style: AppTextStyles.hudLabel(fontSize: 10, color: AppTheme.of(context).inkSecondary))),
+                    Expanded(flex: 3, child: Text('KECEPATAN', textAlign: TextAlign.right, style: AppTextStyles.hudLabel(fontSize: 10, color: AppTheme.of(context).inkSecondary))),
                   ],
                 ),
               ),
-              Divider(height: 1, color: isDark ? Colors.white10 : Colors.black12),
+              Divider(height: 1, color: AppTheme.of(context).hairlineBorder),
               ...splits.map((s) => Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 child: Row(
@@ -1071,11 +1063,9 @@ class _SplitsTable extends StatelessWidget {
                       flex: 2,
                       child: Text(
                         '${s.kilometer}',
-                        style: GoogleFonts.inter(
-                          fontWeight: FontWeight.bold,
+                        style: AppTextStyles.monoMetric(
                           fontSize: 12,
-                          color: isDark ? Colors.white : Colors.black87,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: AppTheme.of(context).inkPrimary,
                         ),
                       ),
                     ),
@@ -1083,11 +1073,10 @@ class _SplitsTable extends StatelessWidget {
                       flex: 3,
                       child: Text(
                         s.formattedPace,
-                        style: GoogleFonts.inter(
+                        style: AppTextStyles.monoMetric(
                           fontSize: 12,
-                          color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF0284C7),
+                          color: AppTheme.of(context).inkPrimary,
                           fontWeight: FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -1095,11 +1084,12 @@ class _SplitsTable extends StatelessWidget {
                       flex: 3,
                       child: Text(
                         s.formattedElevation,
-                        style: GoogleFonts.inter(
+                        style: AppTextStyles.monoMetric(
                           fontSize: 12,
-                          color: s.elevationChangeMeters >= 0 ? const Color(0xFF00E676) : const Color(0xFFFF5252),
+                          color: s.elevationChangeMeters >= 0
+                              ? AppTheme.of(context).statusOnline
+                              : AppTheme.of(context).statusDanger,
                           fontWeight: FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -1108,10 +1098,10 @@ class _SplitsTable extends StatelessWidget {
                       child: Text(
                         '${s.avgSpeedKmh.toStringAsFixed(1)} km/h',
                         textAlign: TextAlign.right,
-                        style: GoogleFonts.inter(
+                        style: AppTextStyles.monoMetric(
                           fontSize: 12,
-                          color: isDark ? Colors.white70 : Colors.black54,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: AppTheme.of(context).inkSecondary,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
