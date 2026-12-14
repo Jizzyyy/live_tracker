@@ -1107,20 +1107,22 @@ class _LiveTrackerScreenState extends ConsumerState<LiveTrackerScreen>
   }
 
   Widget _buildBacktrackPill(BacktrackState backtrack, WidgetRef ref) {
+    final colors = AppTheme.of(context);
     final isOffTrail = backtrack.isOffTrail;
-    final pillColor = isOffTrail ? AppTheme.dangerRed : AppTheme.accentOrange;
+    final pillColor = isOffTrail ? colors.statusDanger : colors.statusWarning;
     final s = ref.watch(appStringsProvider);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.darkSurface.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: pillColor, width: 1.2),
+        color: colors.surface.withValues(alpha: 0.96),
+        borderRadius: AppTheme.borderRadiusPill,
+        border: Border.all(color: pillColor.withValues(alpha: 0.65), width: 1.0),
         boxShadow: [
           BoxShadow(
-            color: pillColor.withValues(alpha: 0.3),
-            blurRadius: 10,
+            color: Colors.black.withValues(alpha: 0.14),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -1133,11 +1135,10 @@ class _LiveTrackerScreenState extends ConsumerState<LiveTrackerScreen>
             isOffTrail
                 ? s.offTrailRemaining(backtrack.crossTrackDeviationMeters.toStringAsFixed(0), backtrack.formattedDistanceToOrigin)
                 : s.backtrackRemaining(backtrack.formattedDistanceToOrigin),
-            style: GoogleFonts.inter(
+            style: AppTextStyles.hudLabel(
               color: pillColor,
               fontSize: 11,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
+              letterSpacing: 0.4,
             ),
           ),
           const SizedBox(width: 8),
@@ -1146,7 +1147,7 @@ class _LiveTrackerScreenState extends ConsumerState<LiveTrackerScreen>
               HapticFeedback.lightImpact();
               ref.read(backtrackActiveProvider.notifier).state = false;
             },
-            child: const Icon(Icons.close_rounded, color: Colors.white70, size: 16),
+            child: Icon(Icons.close_rounded, color: colors.inkSecondary, size: 16),
           ),
         ],
       ),
@@ -1154,6 +1155,7 @@ class _LiveTrackerScreenState extends ConsumerState<LiveTrackerScreen>
   }
 
   Widget _buildTargetPill(LatLng target, String? label, Position? myPos, WidgetRef ref) {
+    final colors = AppTheme.of(context);
     final s = ref.watch(appStringsProvider);
     String distStr = '';
     if (myPos != null) {
@@ -1166,30 +1168,30 @@ class _LiveTrackerScreenState extends ConsumerState<LiveTrackerScreen>
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.darkSurface.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.warningAmber, width: 1.2),
+        color: colors.surface.withValues(alpha: 0.96),
+        borderRadius: AppTheme.borderRadiusPill,
+        border: Border.all(color: colors.statusWarning.withValues(alpha: 0.65), width: 1.0),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.warningAmber.withValues(alpha: 0.25),
-            blurRadius: 10,
+            color: Colors.black.withValues(alpha: 0.14),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.navigation_rounded, color: AppTheme.warningAmber, size: 16),
+          Icon(Icons.navigation_rounded, color: colors.statusWarning, size: 16),
           const SizedBox(width: 8),
           Text(
             s.targetVector(label ?? "POI", distStr),
-            style: GoogleFonts.inter(
-              color: AppTheme.warningAmber,
+            style: AppTextStyles.hudLabel(
+              color: colors.statusWarning,
               fontSize: 11,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
+              letterSpacing: 0.4,
             ),
           ),
           const SizedBox(width: 8),
@@ -1198,7 +1200,7 @@ class _LiveTrackerScreenState extends ConsumerState<LiveTrackerScreen>
               ref.read(navigationTargetProvider.notifier).state = null;
               ref.read(navigationTargetLabelProvider.notifier).state = null;
             },
-            child: const Icon(Icons.close_rounded, color: Colors.white70, size: 16),
+            child: Icon(Icons.close_rounded, color: colors.inkSecondary, size: 16),
           ),
         ],
       ),

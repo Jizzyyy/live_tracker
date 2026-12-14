@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import '../models/tracker_models.dart';
 import '../utils/app_theme.dart';
 
@@ -17,7 +17,8 @@ class SosBeaconMarker extends StatefulWidget {
   State<SosBeaconMarker> createState() => _SosBeaconMarkerState();
 }
 
-class _SosBeaconMarkerState extends State<SosBeaconMarker> with SingleTickerProviderStateMixin {
+class _SosBeaconMarkerState extends State<SosBeaconMarker>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
   late final Animation<double> _pulseAnimation;
   late final Animation<double> _opacityAnimation;
@@ -33,7 +34,7 @@ class _SosBeaconMarkerState extends State<SosBeaconMarker> with SingleTickerProv
     _pulseAnimation = Tween<double>(begin: 0.6, end: 1.4).animate(
       CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic),
     );
-    _opacityAnimation = Tween<double>(begin: 0.8, end: 0.0).animate(
+    _opacityAnimation = Tween<double>(begin: 0.75, end: 0.0).animate(
       CurvedAnimation(parent: _ctrl, curve: Curves.easeOut),
     );
   }
@@ -46,6 +47,9 @@ class _SosBeaconMarkerState extends State<SosBeaconMarker> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppTheme.of(context);
+    final danger = colors.statusDanger;
+
     return GestureDetector(
       onTap: widget.onTap,
       child: AnimatedBuilder(
@@ -57,7 +61,6 @@ class _SosBeaconMarkerState extends State<SosBeaconMarker> with SingleTickerProv
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // Pulsing distress radar ring
                 Transform.scale(
                   scale: _pulseAnimation.value,
                   child: Container(
@@ -66,58 +69,57 @@ class _SosBeaconMarkerState extends State<SosBeaconMarker> with SingleTickerProv
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppTheme.dangerRed.withValues(alpha: _opacityAnimation.value),
-                        width: 2.5,
+                        color: danger.withValues(alpha: _opacityAnimation.value),
+                        width: 2.2,
                       ),
                     ),
                   ),
                 ),
-                // Inner solid beacon core
                 Container(
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppTheme.darkSurface,
+                    color: colors.surface,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppTheme.dangerRed, width: 2.5),
+                    border: Border.all(color: danger, width: 2.2),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.dangerRed.withValues(alpha: 0.6),
+                        color: danger.withValues(alpha: 0.35),
                         blurRadius: 10,
-                        spreadRadius: 2,
+                        spreadRadius: 1,
                       ),
                     ],
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Icons.warning_amber_rounded,
-                      color: AppTheme.dangerRed,
-                      size: 20,
+                      color: danger,
+                      size: 19,
                     ),
                   ),
                 ),
-                // "SOS" tag label above beacon
                 Positioned(
                   top: 0,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                     decoration: BoxDecoration(
-                      color: AppTheme.dangerRed,
-                      borderRadius: BorderRadius.circular(6),
+                      color: danger,
+                      borderRadius: AppTheme.borderRadiusPill,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.4),
+                          color: Colors.black.withValues(alpha: 0.25),
                           blurRadius: 4,
                         ),
                       ],
                     ),
                     child: Text(
                       'SOS',
-                      style: GoogleFonts.inter(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
+                      style: AppTextStyles.hudLabel(
+                        fontSize: 8.5,
                         color: Colors.white,
-                        letterSpacing: 1,
+                        letterSpacing: 1.0,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),

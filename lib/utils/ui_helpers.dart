@@ -504,3 +504,54 @@ class EditorialBadge extends StatelessWidget {
     );
   }
 }
+
+/// Lightweight circular floating button for map overlays (no BackdropFilter).
+class EditorialMapButton extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final double size;
+  final Color? backgroundColor;
+
+  const EditorialMapButton({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.size = 44.0,
+    this.backgroundColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppTheme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: backgroundColor ??
+            colors.surface.withValues(alpha: isDark ? 0.94 : 0.96),
+        border: Border.all(color: colors.hairlineBorder, width: 1.0),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Center(child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
