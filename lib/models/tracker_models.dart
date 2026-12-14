@@ -31,6 +31,7 @@ class AppSettings {
     this.smartAutoPause = true,
     this.lowBandwidthMode = false,
     this.hazardProximityAlert = true,
+    this.enableGlassBlur = false,
     this.language = AppLanguage.id,
   });
 
@@ -46,6 +47,7 @@ class AppSettings {
   final bool smartAutoPause;
   final bool lowBandwidthMode;
   final bool hazardProximityAlert;
+  final bool enableGlassBlur;
   final AppLanguage language;
 
   AppSettings copyWith({
@@ -61,6 +63,7 @@ class AppSettings {
     bool? smartAutoPause,
     bool? lowBandwidthMode,
     bool? hazardProximityAlert,
+    bool? enableGlassBlur,
     AppLanguage? language,
   }) {
     return AppSettings(
@@ -76,6 +79,7 @@ class AppSettings {
       smartAutoPause: smartAutoPause ?? this.smartAutoPause,
       lowBandwidthMode: lowBandwidthMode ?? this.lowBandwidthMode,
       hazardProximityAlert: hazardProximityAlert ?? this.hazardProximityAlert,
+      enableGlassBlur: enableGlassBlur ?? this.enableGlassBlur,
       language: language ?? this.language,
     );
   }

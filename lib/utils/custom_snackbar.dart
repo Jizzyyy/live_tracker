@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import 'app_theme.dart';
 
 enum SnackbarType { success, warning, error, info }
@@ -11,18 +11,20 @@ class CustomSnackbar {
     required String message,
     SnackbarType type = SnackbarType.info,
   }) {
-    // Trigger subtle haptic feedback
     HapticFeedback.lightImpact();
 
+    final colors = AppTheme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final Color accentColor = switch (type) {
-      SnackbarType.success => AppTheme.secondaryGreen,
-      SnackbarType.warning => AppTheme.warningAmber,
-      SnackbarType.error => AppTheme.dangerRed,
-      SnackbarType.info => AppTheme.primaryCyan,
+      SnackbarType.success => colors.statusOnline,
+      SnackbarType.warning => colors.statusWarning,
+      SnackbarType.error => colors.statusDanger,
+      SnackbarType.info => colors.inkPrimary,
     };
 
     final IconData icon = switch (type) {
-      SnackbarType.success => Icons.check_circle_outline,
+      SnackbarType.success => Icons.check_circle_outline_rounded,
       SnackbarType.warning => Icons.warning_amber_rounded,
       SnackbarType.error => Icons.error_outline_rounded,
       SnackbarType.info => Icons.info_outline_rounded,
@@ -38,29 +40,37 @@ class CustomSnackbar {
           margin: const EdgeInsets.all(16),
           padding: EdgeInsets.zero,
           content: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: AppTheme.darkSurface.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: accentColor.withValues(alpha: 0.3), width: 1),
+              color: colors.surface,
+              borderRadius: AppTheme.borderRadiusCard,
+              border: Border.all(color: colors.hairlineBorder, width: 1.0),
               boxShadow: [
                 BoxShadow(
-                  color: accentColor.withValues(alpha: 0.1),
-                  blurRadius: 12,
-                  spreadRadius: 2,
+                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
             child: Row(
               children: [
-                Icon(icon, color: accentColor, size: 24),
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: accentColor, size: 18),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     message,
-                    style: GoogleFonts.inter(
-                      color: Colors.white,
-                      fontSize: 14,
+                    style: AppTextStyles.body(
+                      fontSize: 13.5,
+                      color: colors.inkPrimary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

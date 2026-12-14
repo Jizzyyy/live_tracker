@@ -40,6 +40,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       smartAutoPause: prefs.getBool('smartAutoPause') ?? true,
       lowBandwidthMode: prefs.getBool('lowBandwidthMode') ?? false,
       hazardProximityAlert: prefs.getBool('hazardProximityAlert') ?? true,
+      enableGlassBlur: prefs.getBool('enableGlassBlur') ?? false,
       language: AppLanguage.values.firstWhere(
         (l) => l.name == prefs.getString('language'),
         orElse: () => AppLanguage.id,
@@ -61,6 +62,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     prefs.setBool('smartAutoPause', s.smartAutoPause);
     prefs.setBool('lowBandwidthMode', s.lowBandwidthMode);
     prefs.setBool('hazardProximityAlert', s.hazardProximityAlert);
+    prefs.setBool('enableGlassBlur', s.enableGlassBlur);
     prefs.setString('language', s.language.name);
   }
 }
